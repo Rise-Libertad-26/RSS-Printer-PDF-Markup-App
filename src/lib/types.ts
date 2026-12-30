@@ -60,6 +60,17 @@ export type AppStatus = {
   ok?: boolean;
   revision: string;
   staff?: boolean;
+  ownerOverrideAvailable?: boolean;
+  diagnostic?: {
+    signedIn: boolean;
+    reason?: string;
+    kind?: string;
+    email?: string;
+    name?: string;
+    appVisibility?: string;
+    teamRole?: string;
+    userId?: number;
+  };
   viewer?: { name: string; email: string; admin: boolean; staff?: boolean; simulated: boolean };
   bridges?: BridgeInfo[];
   pairings?: PairedBridge[];

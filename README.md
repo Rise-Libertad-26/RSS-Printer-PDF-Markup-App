@@ -23,7 +23,7 @@ The local preview uses a simulated viewer. The published app uses Grok Bot sign-
 
 ## Office bridge
 
-Download the bridge from **History & Setup**, unzip the uniquely named zip, and double-click `Install-RSS-Printer-Bridge.bat`. The download already includes the website address, printer IP, and this PC's pairing. This PC needs Node.js 18 or newer. The setup window stays open and prints **CONNECTED & RUNNING**, or the exact error. Each install goes into a new `%LOCALAPPDATA%\RSS-Printer-Bridge-App\Rev11-<timestamp>` folder. Logs are written to `install.log` and `bridge.log` in that folder. If the website stays Private, paste the Grok Build App API Key in History & Setup before downloading the bridge. Setup then uses that key, and if the website still asks for sign-in it explains that the key is needed and opens the app settings page.
+Download the bridge from **History & Setup**, unzip the uniquely named zip, and double-click `Install-RSS-Printer-Bridge.bat`. The download already includes the website address, printer IP, and this PC's pairing. This PC needs Node.js 18 or newer. The setup window stays open and prints **CONNECTED & RUNNING**, or the exact error. Each install goes into a new `%LOCALAPPDATA%\RSS-Printer-Bridge-App\Rev12-<timestamp>` folder. Logs are written to `install.log` and `bridge.log` in that folder. If the website stays Private, paste the Grok Build App API Key in History & Setup before downloading the bridge. Setup then uses that key, and if the website still asks for sign-in it explains that the key is needed and opens the app settings page.
 
 Optional extras:
 

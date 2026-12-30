@@ -31,7 +31,7 @@ async function main() {
   await assertBridgeZipLayout(zipBytes);
 
   const zipDir = mkdtempSync(join(tmpdir(), "rss-bridge-zip-file-"));
-  const zipPath = join(zipDir, "RSS-Printer-Bridge-Rev11.zip");
+  const zipPath = join(zipDir, "RSS-Printer-Bridge-Rev12.zip");
   writeFileSync(zipPath, zipBytes);
 
   const pythonCheck = spawnSync(
@@ -60,7 +60,7 @@ async function main() {
   assert(!/\.ps1\b/i.test(unzipList.stdout), "unzip -l must not list any .ps1 file");
 
   const entries = await listBridgeZipEntries(zipBytes);
-  console.log("Rev 11 zip entries:");
+  console.log("Rev 12 zip entries:");
   for (const entry of entries) {
     console.log(`  ${entry.name} (${entry.size} bytes)`);
   }
@@ -81,7 +81,7 @@ async function main() {
   assert(!/powershell/i.test(bat), "bat must not call PowerShell");
   assert(installJs.includes("bridge.js"), "install.js must copy bridge.js");
   assert(installJs.includes("bridge-config.json"), "install.js must copy bridge-config.json");
-  assert(installJs.includes("Rev 11"), "install.js banner must print Rev 11");
+  assert(installJs.includes("Rev 12"), "install.js banner must print Rev 12");
   assert(installJs.includes("x-bridge-token"), "install.js sends X-Bridge-Token");
   assert(installJs.includes("x-cursor-app-token"), "install.js can send the Private app API key");
   const bridgeJs = await zip.file("bridge.js")?.async("string");

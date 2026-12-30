@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 async function downloadBridge(request: Request, appApiKey: string) {
   const identity = await requireViewer(request);
   if (identity instanceof Response) return identity;
-  const denied = requireAdmin(identity);
+  const denied = await requireAdmin(request, identity);
   if (denied) return denied;
   const preview = rejectPreviewWrite(identity);
   if (preview) return preview;

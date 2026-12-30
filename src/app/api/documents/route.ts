@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const identity = await requireStaff(request);
   if (identity instanceof Response) return identity;
   const q = new URL(request.url).searchParams.get("q") ?? "";
-  return json({ documents: await listDocuments(q, 80, ownerScope(identity)) });
+  return json({ documents: await listDocuments(q, 80, await ownerScope(request, identity)) });
 }
 
 export async function POST(request: Request) {

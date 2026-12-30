@@ -12,7 +12,7 @@ export async function GET(
   if (identity instanceof Response) return identity;
   const { id } = await context.params;
   const document = await getDocument(id);
-  if (!document || !canAccessOwned(identity, document.createdBySub)) {
+  if (!document || !await canAccessOwned(request, identity, document.createdBySub)) {
     return errorJson("That document was not found.", 404);
   }
   const download = new URL(request.url).searchParams.get("download") === "1";

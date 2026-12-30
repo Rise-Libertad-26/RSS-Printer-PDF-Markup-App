@@ -85,14 +85,7 @@ export function AppShell() {
   }
 
   if (status && !staff) {
-    return (
-      <main className="staff-only">
-        <RssLogo />
-        <h1>RSS staff only. Ask Matt for access.</h1>
-        <p className="help">This office app is only for Rise Specialised Services staff.</p>
-        <span className="app-rev-pill">{status.revision || APP_REVISION}</span>
-      </main>
-    );
+    return <StaffOnlyScreen status={status} onUnlocked={() => void refreshStatus()} />;
   }
 
   return (
@@ -210,6 +203,56 @@ function MarkupIcon() {
       <path d="M4 20l4.5-1.2L19 8.3 15.7 5 5.2 15.5 4 20z" />
       <path d="M13.8 6.8l3.4 3.4" />
     </svg>
+  );
+}
+
+function StaffOnlyScreen({ status, onUnlocked }: { status: AppStatus; onUnlocked: () => void }) {
+  const [showOverride, setShowOverride] = useState(false);
+  const [code, setCode] = useState("");
+  const [message, setMessage] = useState("");
+  const diagnostic = status.diagnostic;
+  const signedIn = diagnostic?.signedIn
+    ? `Signed in as ${diagnostic.email || diagnostic.name || "an account with no email"}`
+    : `Identity could not be read${diagnostic?.reason ? ` (${diagnostic.reason})` : ""}`;
+
+  async function submitOverride() {
+    setMessage("");
+    try {
+      await api("/api/owner-override", { method: "POST", body: JSON.stringify({ code }) });
+      setCode("");
+      onUnlocked();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not check that code.");
+    }
+  }
+
+  return (
+    <main className="staff-only">
+      <RssLogo />
+      <h1>RSS staff only. Ask Matt for access.</h1>
+      <p className="help">This office app is only for Rise Specialised Services staff.</p>
+      <p className="help">{signedIn}</p>
+      {diagnostic?.signedIn ? (
+        <p className="help">
+          kind {diagnostic.kind || "unknown"}
+          {diagnostic.appVisibility ? ` · ${diagnostic.appVisibility}` : ""}
+          {diagnostic.teamRole ? ` · ${diagnostic.teamRole}` : ""}
+        </p>
+      ) : null}
+      {status.ownerOverrideAvailable ? (
+        showOverride ? (
+          <form className="owner-override" onSubmit={(event) => { event.preventDefault(); void submitOverride(); }}>
+            <label htmlFor="owner-override-code">Owner override code</label>
+            <input id="owner-override-code" type="password" autoComplete="off" value={code} onChange={(event) => setCode(event.target.value)} />
+            <button className="big-btn" type="submit">Unlock</button>
+          </form>
+        ) : (
+          <button className="ghost-btn" type="button" onClick={() => setShowOverride(true)}>Owner override</button>
+        )
+      ) : null}
+      {message ? <p className="error">{message}</p> : null}
+      <span className="app-rev-pill">{status.revision || APP_REVISION}</span>
+    </main>
   );
 }
 
@@ -777,7 +820,7 @@ function HistoryTab({
           <div className="icon-badge"><PrinterIcon /></div>
           <h2>Staff access</h2>
         </div>
-        <p className="help">Add a staff email so that person can use print, scan, Monday.com, and History & Setup.</p>
+        <p className="help">Type a staff email to add it. The list stays visible here, and the owner email is always allowed.</p>
         <div className="field">
           <label htmlFor="staff-email">Staff email</label>
           <input id="staff-email" value={staffEmail} onChange={(event) => setStaffEmail(event.target.value)} placeholder="darren@example.com" />

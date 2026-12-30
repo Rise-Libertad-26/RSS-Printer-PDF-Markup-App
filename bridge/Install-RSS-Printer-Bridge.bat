@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 echo RSS Office Printer Bridge setup
 echo Rise Specialised Services
-echo Rev 11
+echo Rev 12
 echo.
 set "NODE_EXE="
 if exist "%ProgramFiles%\nodejs\node.exe" set "NODE_EXE=%ProgramFiles%\nodejs\node.exe"

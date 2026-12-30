@@ -6,6 +6,12 @@ export function normalizeEmail(value: string) {
   return value.trim().toLowerCase();
 }
 
+export function emailsMatch(left: string, right: string) {
+  const a = normalizeEmail(left);
+  const b = normalizeEmail(right);
+  return Boolean(a && b && a === b);
+}
+
 export function envStaffEmails() {
   return (process.env.STAFF_EMAILS ?? "")
     .split(",")
@@ -45,7 +51,7 @@ export async function removeStaffEmail(email: string) {
 export async function emailIsStaff(email: string) {
   const normalized = normalizeEmail(email);
   if (!normalized) return false;
-  if (normalized === OWNER_EMAIL) return true;
+  if (emailsMatch(normalized, OWNER_EMAIL)) return true;
   if (envStaffEmails().includes(normalized)) return true;
   const rows = await sql<{ email: string }>("select email from staff_emails where email = $1", [normalized]);
   return rows.length > 0;

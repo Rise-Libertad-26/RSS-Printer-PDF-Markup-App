@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const identity = await requireStaff(request);
   if (identity instanceof Response) return identity;
-  const denied = requireAdmin(identity);
+  const denied = await requireAdmin(request, identity);
   if (denied) return denied;
   return json({ emails: await listStaffEmails() });
 }
@@ -16,7 +16,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const identity = await requireStaff(request);
   if (identity instanceof Response) return identity;
-  const denied = requireAdmin(identity);
+  const denied = await requireAdmin(request, identity);
   if (denied) return denied;
   const preview = rejectPreviewWrite(identity);
   if (preview) return preview;
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const identity = await requireStaff(request);
   if (identity instanceof Response) return identity;
-  const denied = requireAdmin(identity);
+  const denied = await requireAdmin(request, identity);
   if (denied) return denied;
   const preview = rejectPreviewWrite(identity);
   if (preview) return preview;

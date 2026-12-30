@@ -179,7 +179,7 @@ assert(zip.ok, "bridge download works");
 assert((zip.headers.get("content-type") || "").includes("zip"), "download is a zip");
 const zipName = zip.headers.get("content-disposition") || "";
 assert(
-  /filename="RSS-Printer-Bridge-Rev11-\d{8}-\d{6}-[a-z0-9]{8}\.zip"/.test(zipName),
+  /filename="RSS-Printer-Bridge-Rev12-\d{8}-\d{6}-[a-z0-9]{8}\.zip"/.test(zipName),
   `download filename should be unique, got ${zipName}`,
 );
 const zipAgain = await fetch(`${base}/api/bridge/download`);
@@ -187,7 +187,7 @@ assert(zipAgain.ok, "second bridge download works");
 const zipNameAgain = zipAgain.headers.get("content-disposition") || "";
 assert(zipNameAgain !== zipName, "each download gets a fresh unique filename");
 assert(
-  /filename="RSS-Printer-Bridge-Rev11-\d{8}-\d{6}-[a-z0-9]{8}\.zip"/.test(zipNameAgain),
+  /filename="RSS-Printer-Bridge-Rev12-\d{8}-\d{6}-[a-z0-9]{8}\.zip"/.test(zipNameAgain),
   `second download filename should be unique, got ${zipNameAgain}`,
 );
 const zipBytes = Buffer.from(await zip.arrayBuffer());
@@ -210,10 +210,10 @@ assert(installerJs.includes("bridge.log"), "installer writes bridge.log");
 assert(installerJs.includes("App API Key"), "installer explains a Private app API key");
 assert(!installerJs.includes("needs to be set to Public"), "installer does not insist the app be Public");
 assert(installerJs.includes("https://cursor.com/dashboard/apps/print-markup.apps.grok.bot"), "installer opens the app settings page");
-assert(installerJs.includes("Rev 11"), "installer banner prints Rev 11");
-assert(installerJs.includes("RSS-Printer-Bridge-App"), "installer uses a unique Rev 11 folder");
+assert(installerJs.includes("Rev 12"), "installer banner prints Rev 12");
+assert(installerJs.includes("RSS-Printer-Bridge-App"), "installer uses a unique Rev 12 folder");
 assert(archive.file("app-revision.txt"), "zip includes the app revision");
-assert((await archive.file("app-revision.txt").async("string")).includes("Rev 11"), "zip revision is Rev 11");
+assert((await archive.file("app-revision.txt").async("string")).includes("Rev 12"), "zip revision is Rev 12");
 assert(!/[^\x00-\x7F]/.test(installerBat), "installer bat stays ASCII-safe");
 const baked = JSON.parse(await archive.file("bridge-config.json").async("string"));
 assert(
@@ -260,7 +260,7 @@ const pairedClaim = await fetch(`${base}/api/bridge/claim`, {
 assert(pairedClaim.ok, "baked pairing token can claim jobs");
 
 const statusAfterPair = await json("/api/status");
-assert(statusAfterPair.revision === "Rev 11", "status reports Rev 11");
+assert(statusAfterPair.revision === "Rev 12", "status reports Rev 12");
 const pairing = statusAfterPair.pairings.find((item) => item.computerName === "Paired Office PC");
 assert(pairing, "paired office PC appears in status");
 
@@ -293,36 +293,34 @@ assert(monday.configured === false, "monday reports not configured without token
 const visitor = { "x-dev-viewer-email": "visitor@example.com" };
 const visitorStatus = await fetch(`${base}/api/status`, { headers: visitor });
 const visitorStatusBody = await visitorStatus.json();
-assert(visitorStatus.ok, "non-staff status still answers");
-assert(visitorStatusBody.ok === true && visitorStatusBody.revision === "Rev 11", "non-staff status returns revision only");
-assert(visitorStatusBody.settings == null && visitorStatusBody.bridges == null && visitorStatusBody.pairings == null, "non-staff status hides printer and bridge details");
-assert(visitorStatusBody.viewer == null, "non-staff status hides viewer details");
+assert(visitorStatus.ok, "signed-in visitor status answers");
+assert(visitorStatusBody.revision === "Rev 12", "status reports Rev 12");
+assert(visitorStatusBody.staff === true && visitorStatusBody.viewer?.admin === true, "signed-in viewer is staff while the staff gate is off");
+
+const ownerStatus = await fetch(`${base}/api/status`, { headers: { "x-dev-viewer-email": "Matt.Willis@rsswa.com.au" } });
+const ownerStatusBody = await ownerStatus.json();
+assert(ownerStatusBody.staff === true && ownerStatusBody.viewer?.admin === true, "owner email passes the staff check case-insensitively");
+
+const overrideState = await fetch(`${base}/api/owner-override`);
+const overrideBody = await overrideState.json();
+assert(typeof overrideBody.available === "boolean", "owner override availability is reported");
+if (overrideBody.available) {
+  const badOverride = await fetch(`${base}/api/owner-override`, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...visitor },
+    body: JSON.stringify({ code: "wrong-code" }),
+  });
+  assert(badOverride.status === 403, "wrong owner override code is rejected");
+}
 
 const visitorMonday = await fetch(`${base}/api/monday/boards`, { headers: visitor });
-assert(visitorMonday.status === 403, "non-staff cannot list Monday boards");
-const visitorItems = await fetch(`${base}/api/monday/items?boardId=1`, { headers: visitor });
-assert(visitorItems.status === 403, "non-staff cannot list Monday items");
-const visitorMondaySave = await fetch(`${base}/api/monday/save`, {
-  method: "POST",
-  headers: { ...visitor, "content-type": "application/json" },
-  body: JSON.stringify({ documentId: saved1.document.id, itemId: "1" }),
-});
-assert(visitorMondaySave.status === 403, "non-staff cannot save to Monday");
-
+assert(visitorMonday.ok, "signed-in viewer can list Monday boards while the staff gate is off");
 const visitorPrint = await fetch(`${base}/api/jobs/print`, {
   method: "POST",
   headers: { ...visitor, "content-type": "application/json" },
-  body: JSON.stringify({ documentName: "Visitor Print", documentId: saved1.document.id }),
+  body: JSON.stringify({ documentName: `Visitor Print ${stamp}`, documentId: saved1.document.id }),
 });
-assert(visitorPrint.status === 403, "non-staff cannot queue a print job");
-const visitorScan = await fetch(`${base}/api/jobs/scan`, {
-  method: "POST",
-  headers: { ...visitor, "content-type": "application/json" },
-  body: JSON.stringify({ documentName: "Visitor Scan" }),
-});
-assert(visitorScan.status === 403, "non-staff cannot queue a scan job");
-const visitorJob = await fetch(`${base}/api/jobs/${printJob.job.id}`, { headers: visitor });
-assert(visitorJob.status === 403, "non-staff cannot read job status");
+assert(visitorPrint.ok, "signed-in viewer can queue a print job while the staff gate is off");
 
 console.log("API tests passed");
 console.log(saved1.document.filename);

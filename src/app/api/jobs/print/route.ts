@@ -57,7 +57,7 @@ export async function POST(request: Request) {
 
   if (!pdf && documentId) {
     const existing = await getDocument(documentId);
-    if (!existing || !canAccessOwned(identity, existing.createdBySub)) {
+    if (!existing || !await canAccessOwned(request, identity, existing.createdBySub)) {
       return errorJson("That document was not found.", 404);
     }
     pdf = existing.pdf;

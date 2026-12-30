@@ -14,12 +14,12 @@ export async function GET(
   const { id } = await context.params;
   await failStaleQueuedJobs();
   const job = await getJob(id);
-  if (!job || !canAccessOwned(identity, job.createdBySub)) {
+  if (!job || !await canAccessOwned(request, identity, job.createdBySub)) {
     return errorJson("That job was not found.", 404);
   }
   const documentId = job.resultDocumentId ?? job.documentId;
   const result = documentId ? await getDocument(documentId) : null;
-  if (result && !canAccessOwned(identity, result.createdBySub)) {
+  if (result && !await canAccessOwned(request, identity, result.createdBySub)) {
     return errorJson("That job was not found.", 404);
   }
   return json({

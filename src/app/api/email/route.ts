@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     });
   }
   const document = await getDocument(documentId);
-  if (!document || !canAccessOwned(identity, document.createdBySub)) {
+  if (!document || !await canAccessOwned(request, identity, document.createdBySub)) {
     return errorJson("That document was not found.", 404);
   }
   const result = await sendEmailWithPdf({

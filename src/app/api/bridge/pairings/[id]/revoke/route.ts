@@ -10,7 +10,7 @@ export async function POST(
 ) {
   const identity = await requireViewer(request);
   if (identity instanceof Response) return identity;
-  const denied = requireAdmin(identity);
+  const denied = await requireAdmin(request, identity);
   if (denied) return denied;
   const preview = rejectPreviewWrite(identity);
   if (preview) return preview;

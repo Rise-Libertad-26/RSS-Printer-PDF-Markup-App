@@ -17,7 +17,7 @@ import os from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const APP_REVISION = "Rev 11";
+const APP_REVISION = "Rev 12";
 const SETTINGS_URL = "https://cursor.com/dashboard/apps/print-markup.apps.grok.bot";
 const SOURCE_DIR = dirname(fileURLToPath(import.meta.url));
 const LOCAL_APP_DATA = process.env.LOCALAPPDATA || join(os.homedir(), "AppData", "Local");
@@ -210,7 +210,7 @@ async function main() {
   stopOldBridges();
   await sleep(500);
 
-  installDir = join(APP_ROOT, `Rev11-${stampNow()}`);
+  installDir = join(APP_ROOT, `Rev12-${stampNow()}`);
   mkdirSync(installDir, { recursive: true });
   installLog = join(installDir, "install.log");
   writeUtf8(installLog, "");
