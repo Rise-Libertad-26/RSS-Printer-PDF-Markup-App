@@ -1,0 +1,39 @@
+{
+  "name": "rss-print-markup",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "postinstall": "node scripts/copy-pdf-worker.mjs",
+    "dev": "node scripts/copy-pdf-worker.mjs && next dev --turbopack --port 3000",
+    "build": "node scripts/copy-pdf-worker.mjs && next build && node scripts/migrate.mjs",
+    "start": "next start",
+    "lint": "eslint",
+    "test:api": "node scripts/api-test.mjs",
+    "test:zip": "tsx scripts/verify-bridge-zip.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "jszip": "^3.10.2",
+    "mammoth": "^1.13.1",
+    "next": "15.5.31",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "pg": "^8.23.1",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.31",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.16",
+    "typescript": "^5"
+  }
+}

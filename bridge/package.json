@@ -1,0 +1,14 @@
+{
+  "name": "rss-office-printer-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Office Printer Bridge for Rise Specialised Services",
+  "type": "module",
+  "main": "bridge.js",
+  "scripts": {
+    "start": "node bridge.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

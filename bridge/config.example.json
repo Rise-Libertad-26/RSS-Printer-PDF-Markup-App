@@ -1,0 +1,6 @@
+{
+  "appUrl": "https://your-rss-print-app-address",
+  "bridgeSecret": "paste-the-bridge-secret-here",
+  "computerName": "Matt's PC",
+  "printerIp": "192.168.0.215"
+}
